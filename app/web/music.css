@@ -1,0 +1,83 @@
+.musicRow{gap:8px}
+.musicRow button.link{padding-inline:4px}
+#musicDialog{
+  width:min(94vw,630px);
+  max-height:94vh;
+  padding:22px 24px;
+  background:var(--panel);
+}
+#musicDialog[open]{display:flex;flex-direction:column;gap:12px}
+#musicDialog .section-title{align-items:baseline}
+#musicDialog small,#songFilmTime,#songNotice,#songMessage{font-size:12px;line-height:1.5;color:var(--dim)}
+#musicDialog #songMessage{color:var(--hi);overflow-wrap:anywhere}
+#songForm,.songItem,#songPlayer,#songPages{display:flex;gap:12px;align-items:center}
+#songForm #songQuery{flex:1;min-width:0;height:39px;background:#161719}
+#songSearch{padding-inline:22px;height:39px}
+#songModes{display:flex;gap:4px;background:#141516;border-radius:10px;padding:4px}
+#songModes button{flex:1;color:var(--dim);border:0;background:transparent;min-height:33px}
+#songModes button[aria-pressed=true]{background:#3b3327;color:var(--hi);font-weight:600}
+#songModes button:hover{color:var(--hi)}
+#songGuide,#siteWait{padding:17px 18px;background:#242527;border:1px solid var(--line);border-radius:10px}
+#songGuide p,#siteWait p{margin:6px 0 10px;color:#cecac3;line-height:1.7;font-size:14px}
+#songGuide .link{padding:0;min-height:24px}
+#siteEmbedded{margin-left:22px}
+#siteTime{float:right;font-size:14px;font-variant-numeric:tabular-nums;color:var(--hi)}
+#siteWait{background:#2a2722;border-color:#61503b}
+#siteWait p{margin-top:10px}
+#siteWait button{padding:5px 14px}
+@media(max-width:520px){
+  #musicDialog #songForm{flex-wrap:wrap;gap:7px}
+  #musicDialog #songQuery{flex-basis:100%}
+  #musicDialog #songSearch{width:100%}
+  #siteEmbedded{margin-left:10px}
+}
+#songNotice:empty{display:none}
+#songPages{justify-content:center;font-size:13px;color:var(--dim)}
+#songPages button{font-size:13px;min-height:27px;padding:4px 11px}
+.songItem>div,#songPlaying{flex:1;min-width:0}
+#musicDialog strong,#musicDialog small:not(.songFoot),#songPlaying{
+  display:block;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  overflow:hidden;
+}
+#musicDialog strong{font-size:14px;font-weight:600;margin-bottom:3px}
+#songResults{
+  max-height:min(42vh,390px);
+  min-height:min(65px,13vh);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  margin-top:-6px;
+}
+.songItem{padding:11px 6px 11px 2px;border-top:1px solid var(--line)}
+.songItem time{font-size:12px;color:#bcb9b1;font-variant-numeric:tabular-nums}
+.songItem button{min-height:30px;padding:4px 12px}
+.songItem.songCurrent strong,.songItem.songCurrent button:disabled{color:var(--hi)}
+.songItem.songCurrent button:disabled{opacity:1;background:#f2c6820d;border-color:transparent}
+#songPlayer{padding-top:10px;border-top:1px solid var(--line)}
+#auditionMusic{width:58%;height:37px}
+#musicDialog .songFoot{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:1120px){
+  .musicRow{gap:5px}
+  .musicRow button{padding-inline:7px}
+}
+@media(max-width:540px),(max-height:625px){
+  #musicDialog{padding:13px}
+  #musicDialog[open]{gap:8px}
+  .songItem{gap:5px;padding:8px 2px}
+  .songItem button{padding:4px 7px}
+  #songPlayer{display:grid;gap:5px;grid-template-columns:minmax(0,1fr);padding-top:6px}
+  #auditionMusic{width:100%}
+}
+@media(max-width:465px){
+  .musicRow{display:grid;grid-template-columns:1fr auto auto}
+  .musicRow #song{grid-column:1/-1;grid-row:1}
+  .musicRow #musicSelect{justify-self:start}
+}
+
+#directPanel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 13px;align-items:center}
+#directPanel label{font-size:13px;color:var(--hi)}
+#directSong{min-width:0;background:#161719;font-size:13px;height:36px}
+#directPanel #directNote{grid-column:1/-1;white-space:normal}
+@media(max-width:500px){#directPanel{grid-template-columns:1fr}}

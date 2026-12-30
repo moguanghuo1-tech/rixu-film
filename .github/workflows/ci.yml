@@ -1,0 +1,55 @@
+name: Windows checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          architecture: x64
+
+      - name: Check source distribution
+        run: python -X utf8 -B tools/check_release.py
+      - name: Check editor and phone JavaScript
+        run: |
+          $scripts = @(Get-ChildItem -LiteralPath app/web -File -Filter '*.js')
+          if (!$scripts.Count) { throw 'Missing editor scripts.' }
+          foreach ($file in $scripts) {
+            node --check $file.FullName
+            if ($LASTEXITCODE) { throw "Invalid JavaScript in $($file.Name)" }
+          }
+      - name: Install pinned wheels and check dependencies
+        run: |
+          python -m pip install -r requirements-build.txt
+          if ($LASTEXITCODE) { throw 'Dependency installation failed.' }
+          python -m pip check
+      - name: Check resources and FFmpeg
+        run: python -X utf8 -B app/main.py --check
+      - name: Run unit tests
+        run: python -X utf8 -B tools/run_tests.py
+      - name: Test browser music handoff
+        run: python -X utf8 -B tests/browser-song/test.py
+      - name: Build the Windows desktop app
+        run: ./build.ps1
+      - name: Test packaged phone transfer over loopback
+        run: |
+          $apps = @(Get-ChildItem -LiteralPath '发布' -File -Filter '*.exe')
+          if ($apps.Count -ne 1) { throw 'Expected exactly one desktop app.' }
+          $check = Start-Process -FilePath $apps[0].FullName -ArgumentList '--check-phone' -WindowStyle Hidden -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw "Phone transfer failed with exit code $($check.ExitCode)." }

@@ -1,0 +1,15 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1,2,4,0), prodvers=(1,2,4,0), mask=0x3f,
+    flags=0, OS=0x40004, fileType=1, subtype=0, date=(0,0)),
+  kids=[
+    StringFileInfo([StringTable('080404B0',[
+      StringStruct('FileDescription','日序 · Rixu · 照片视频制作'),
+      StringStruct('FileVersion','1.2.4.0'),
+      StringStruct('InternalName','Rixu'),
+      StringStruct('OriginalFilename','日序 · Rixu-1.2.4.exe'),
+      StringStruct('ProductName','日序 · Rixu'),
+      StringStruct('ProductVersion','1.2.4')
+    ])]),
+    VarFileInfo([VarStruct('Translation',[2052,1200])])
+  ]
+)

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>手机传照片 · 日序 · Rixu</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/phone.css">
+  <script defer src="/phone.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+      <rect x="7" y="4" width="23" height="28" rx="3"/>
+      <path d="M4 10h7m-7 8h7m-7 8h7m5-15h9m-9 5h6m-7 10 3-4 3 2 3-5 3 7"/>
+    </svg>
+    <b>日序 · Rixu</b>
+    <span id="connection" role="status">连接中</span>
+  </header>
+  <section class="intro">
+    <div>
+      <h1>发送照片到电脑</h1>
+      <p>请保持电脑上的接收窗口打开</p>
+    </div>
+    <svg viewBox="0 0 96 84" aria-hidden="true">
+      <g transform="rotate(-13 42 43)">
+        <rect x="10" y="14" width="56" height="57" rx="3" fill="#c4a97e"/>
+        <rect x="15" y="19" width="46" height="38" fill="#776854"/>
+      </g>
+      <g transform="rotate(10 54 43)">
+        <rect x="26" y="15" width="57" height="59" rx="3" fill="#f9e6c7"/>
+        <rect x="31" y="20" width="47" height="39" fill="#90b8b3"/>
+        <circle cx="63" cy="32" r="7" fill="#ffde99"/>
+        <path d="M31 48l16-14 19 17 12-5v13H31z" fill="#61887b"/>
+        <path d="M31 51l17 3 30-14v19H31z" fill="#294d48"/>
+        <path d="M44 11h23v12H44z" fill="#d9ac6d" opacity=".9"/>
+      </g>
+      <path d="M20 2v11m-5-5h10m61-3v10m-5-5h10" stroke="currentColor" stroke-width="2"/>
+    </svg>
+  </section>
+  <div id="warning" role="alert" hidden>
+    <p id="problem"></p>
+    <button type="button" id="reconnect">重新连接</button>
+  </div>
+  <noscript>请在支持 JavaScript 的手机浏览器中重新扫码打开。</noscript>
+  <fieldset id="quality">
+    <legend>传输画质</legend>
+    <div class="options">
+      <input type="radio" name="quality" id="qualityHD" value="hd" checked>
+      <label for="qualityHD">
+        <span class="optionTop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 9v6m4-6v6m-4-3h4m4-3v6h1a3 3 0 000-6z"/></svg>
+          <i aria-hidden="true"></i>
+        </span>
+        <span class="name">高清<small>默认</small></span>
+        <span class="desc">按所选文件发送</span>
+        <span class="limit">制作副本最长边 2880 px</span>
+      </label>
+      <input type="radio" name="quality" id="qualityFast" value="fast">
+      <label for="qualityFast">
+        <span class="optionTop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2L4 14h7l-1 8 10-12h-7z"/></svg>
+          <i aria-hidden="true"></i>
+        </span>
+        <span class="name">快速</span>
+        <span class="desc">手机压缩，传得更快</span>
+        <span class="limit">最长边 1600 px</span>
+      </label>
+    </div>
+  </fieldset>
+  <input type="file" id="photos" multiple accept="image/*,.heic,.heif" hidden>
+  <section id="empty">
+    <button type="button" id="choose" class="primary" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="15.5" cy="8.5" r="1.5"/><path d="M3 16l5-6 6 7 3-3 4 4"/></svg>
+      选择照片
+    </button>
+    <p>可多选，支持 JPG、PNG、HEIC 等</p>
+  </section>
+  <section id="queue" hidden>
+    <div class="queueTitle">
+      <b id="count"></b>
+      <button type="button" id="clear">清空</button>
+      <button type="button" id="add">＋ 继续选择</button>
+    </div>
+    <ul id="grid" aria-label="照片列表"></ul>
+    <div id="sending" hidden>
+      <div id="step"></div>
+      <progress id="progress" max="1" value="0" aria-label="发送进度"></progress>
+    </div>
+    <p id="message" role="status"></p>
+    <div id="errors"></div>
+    <button type="button" id="send" class="primary"></button>
+    <button type="button" id="again" class="primary" hidden>再选一批</button>
+  </section>
+  <footer>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8a16 16 0 0120 0M5 12a11 11 0 0114 0M8.5 16a5.5 5.5 0 017 0"/><circle cx="12" cy="20" r=".8" fill="currentColor"/></svg>
+    仅在可信局域网内使用 · 一次连接一部手机
+  </footer>
+</main>
+</body>
+</html>

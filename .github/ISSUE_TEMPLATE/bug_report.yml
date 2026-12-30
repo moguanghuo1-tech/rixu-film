@@ -1,0 +1,27 @@
+name: 报告问题
+description: 说明怎样复现一次异常
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 请移除姓名、私人照片、下载地址、有效二维码和电脑账号。涉及隐私或安全问题请先看 SECURITY.md。
+  - type: input
+    id: environment
+    attributes:
+      label: 系统、日序版本及运行方式
+      placeholder: Windows 11 x64，日序 1.2.4，桌面版
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样复现
+      description: 请用匿名示例说明操作步骤。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果和实际结果
+    validations:
+      required: true

@@ -1,0 +1,15 @@
+name: 改进建议
+description: 说说哪一步可以更简单
+title: "[建议] "
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你想完成什么，目前卡在哪一步？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你希望怎样操作？
+      description: 可附不含私人信息的示意图。
