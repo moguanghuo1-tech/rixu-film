@@ -4,6 +4,11 @@
 
 **Windows 10 / 11 x64** · **1.2.5** · [使用说明](使用说明.md) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
+[![下载 Windows 版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20Windows%20%E7%89%88-v1.2.5%20%E8%A7%A3%E5%8E%8B%E5%8D%B3%E7%94%A8-f5c77e?style=for-the-badge&logo=windows11&logoColor=1f2125)](https://github.com/moguanghuo1-tech/rixu-film/releases/download/v1.2.5/rixu-film-1.2.5-windows-x64.zip)
+[![查看全部版本](https://img.shields.io/badge/%E6%9F%A5%E7%9C%8B%20Releases-%E6%BA%90%E7%A0%81%E4%B8%8E%E6%A0%A1%E9%AA%8C-24292f?style=for-the-badge&logo=github&logoColor=ffffff)](https://github.com/moguanghuo1-tech/rixu-film/releases/latest)
+
+> **普通用户直接下载**：点击 **[下载 Windows 版（v1.2.5 解压即用）](https://github.com/moguanghuo1-tech/rixu-film/releases/download/v1.2.5/rixu-film-1.2.5-windows-x64.zip)**，完整解压后双击 **`日序 · Rixu-1.2.5.exe`** 即可使用，无需安装 Python 或 FFmpeg。
+
 ![日序编辑器中的示例作品《八月的海》，左边是封面预览，右边是影片设置，下方是可以拖动的分镜](docs/images/editor.jpg)
 
 ## 从照片到影片
