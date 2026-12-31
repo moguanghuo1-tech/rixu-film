@@ -96,7 +96,7 @@ class GalleryTests(unittest.TestCase):
         self.assertFalse((target/'照片库').exists())
         new = gallery.relocate(str(target))
         self.assertEqual(gallery.folder(),new)
-        self.assertEqual(new, target/'照片库')
+        self.assertEqual(new, (target/'照片库').resolve())
         self.assertTrue(old.is_dir())
         self.assertEqual(len(gallery.list_photos()),1)
         self.assertTrue(gallery.thumb(row['hash']).is_relative_to(new))
