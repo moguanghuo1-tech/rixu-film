@@ -9,7 +9,7 @@ body:
     id: environment
     attributes:
       label: 系统、日序版本及运行方式
-      placeholder: Windows 11 x64，日序 1.2.4，桌面版
+      placeholder: Windows 11 x64，日序 1.2.5，桌面版
     validations:
       required: true
   - type: textarea

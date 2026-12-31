@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".build"
 
 
-def collect(outdir: Path, include_heif: bool) -> None:
+def collect(outdir: Path, include_heif: bool, ffmpeg_notices: Path | None = None) -> None:
     # Match build.ps1's fallback for older local checkouts.
     if (BUILD / "deps").is_dir():
         sys.path.append(str(BUILD / "deps"))
@@ -76,6 +76,16 @@ def collect(outdir: Path, include_heif: bool) -> None:
     index.extend(["", "Bundled recordings"])
     add("music", "CREDITS.txt", credits)
 
+    if ffmpeg_notices is not None:
+        if not ffmpeg_notices.is_dir():
+            raise ValueError(f"FFmpeg notices directory not found: {ffmpeg_notices}")
+        extra = sorted(p for p in ffmpeg_notices.iterdir() if p.is_file() and p.suffix.lower() == ".txt")
+        if not extra:
+            raise ValueError(f"No .txt notices found in {ffmpeg_notices}")
+        index.extend(["", "Video encoder and corresponding source notices"])
+        for notice in extra:
+            add("ffmpeg", notice.name, notice.read_bytes())
+
     files["INDEX.txt"] = ("\n".join(index) + "\n").encode("utf-8")
     for key, data in files.items():
         target = outdir / key
@@ -89,8 +99,10 @@ if __name__ == "__main__":
     parser.add_argument("outdir", type=Path, help="Dedicated notices directory for this build")
     parser.add_argument("--include-heif", action="store_true",
                         help="Include pillow-heif and its bundled codec notices")
+    parser.add_argument("--ffmpeg-notices", type=Path, default=None,
+                        help="Include FFmpeg/x264/x265 license and corresponding source notices")
     args = parser.parse_args()
     try:
-        collect(args.outdir, args.include_heif)
+        collect(args.outdir, args.include_heif, args.ffmpeg_notices)
     except (OSError, ValueError, metadata.PackageNotFoundError, KeyError) as exc:
         parser.error(str(exc))

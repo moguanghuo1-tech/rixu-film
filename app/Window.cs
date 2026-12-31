@@ -54,7 +54,7 @@ internal sealed class JournalWindow : Form
         home = url;
         profile = userDataFolder;
         smoke = test;
-        Text = "日序 · Rixu 1.2.4";
+        Text = "日序 · Rixu 1.2.5";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = Color.FromArgb(18, 19, 20);
         AutoScaleMode = AutoScaleMode.None;

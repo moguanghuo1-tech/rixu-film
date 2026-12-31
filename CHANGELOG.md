@@ -1,5 +1,11 @@
 # 更新记录
 
+## 1.2.5
+
+- 修复 Windows 8.3 短路径下照片库迁移单元测试断言，使 GitHub Actions 全部测试通过。
+- 改由公开可复现工作流从固定上游源码自编译最小静态 FFmpeg（仅含 `libx264`，`GPL-3.0-or-later`），并随 Release 完整附带 FFmpeg / x264 与 `pillow-heif` / `libheif` / `libde265` / `x265` 的对应源码包。
+- 在完整保留苹果 HEIC / HEIF 照片导入与离线 MP4 导出能力的前提下，正式提供 Windows 10 / 11 x64 解压即用版。
+
 ## 1.2.4
 
 - 在下歌宝选歌时，Windows 标记为来自该站的新增 MP3 可以直接进入试听列表。缺少来源信息时保留文件核对。

@@ -49,12 +49,17 @@ def check_export():
         stream = io.BytesIO()
         Image.new('RGB', (480, 360), color).save(stream, 'JPEG')
         db.import_photo(project, f'{i}.jpg', stream.getvalue(), 0)
+    heic = io.BytesIO()
+    Image.new('RGB', (160, 120), '#c86d51').save(heic, 'HEIF')
+    if db.import_photo(project, 'apple_sample.heic', heic.getvalue(), 0)['duplicate']:
+        return 29
     items = gallery.list_photos()
-    if len(items) != 2 or not all(p['original'] and gallery.preview(p['hash']).is_file() for p in items):
+    if (len(items) != 3 or not any(p['ext'] == 'heic' for p in items)
+            or not all(p['original'] and gallery.preview(p['hash']).is_file() for p in items)):
         return 24
     other = db.new('')
     gallery.attach(other, items[0]['hash'])
-    if len(db.get(other)['photos']) != 1 or len(db.get(project)['photos']) != 2:
+    if len(db.get(other)['photos']) != 1 or len(db.get(project)['photos']) != 3:
         return 25
     if not soundtrack.search('Kevin MacLeod')['items'] or not soundtrack.search('Circles')['items']:
         return 26

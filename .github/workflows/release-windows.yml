@@ -1,0 +1,218 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-pkgconf
+            make
+            diffutils
+            tar
+            xz
+            gzip
+            curl
+
+      - name: Download pinned upstream copyleft source archives
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          SRC=".build/third-party-sources"
+          mkdir -p "$SRC"
+          curl -fSL --retry 3 -o "$SRC/ffmpeg-9.0.3.tar.xz" \
+            "https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz"
+          curl -fSL --retry 3 -o "$SRC/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz" \
+            "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz"
+          curl -fSL --retry 3 -o "$SRC/pillow_heif-1.8.0.tar.gz" \
+            "https://files.pythonhosted.org/packages/bb/4c/d5319a1f276c70528ff97893afc42a300ff28029e27ca8de89bb3b271680/pillow_heif-1.8.0.tar.gz"
+          curl -fSL --retry 3 -o "$SRC/libheif-1.23.4.tar.gz" \
+            "https://github.com/strukturag/libheif/archive/refs/tags/v1.23.4.tar.gz"
+          curl -fSL --retry 3 -o "$SRC/libde265-1.1.3.tar.gz" \
+            "https://github.com/strukturag/libde265/archive/refs/tags/v1.1.3.tar.gz"
+          curl -fSL --retry 3 -o "$SRC/x265-4.2.tar.gz" \
+            "https://bitbucket.org/multicoreware/x265_git/get/4.2.tar.gz"
+
+          echo "e47c27432c6fd3d66c22f0de9f27fd379383b646c947520bc485854ce72060d0  $SRC/pillow_heif-1.8.0.tar.gz" | sha256sum -c -
+          xz -t "$SRC/ffmpeg-9.0.3.tar.xz"
+          for f in x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz pillow_heif-1.8.0.tar.gz libheif-1.23.4.tar.gz libde265-1.1.3.tar.gz x265-4.2.tar.gz; do
+            gzip -t "$SRC/$f"
+          done
+          ls -lh "$SRC"
+
+      - name: Build minimal static FFmpeg (libx264 only, GPL-3.0-or-later)
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          REPO="$(cygpath -u "$GITHUB_WORKSPACE")"
+          SRC="$REPO/.build/third-party-sources"
+          BUILD="$REPO/.build/ffmpeg-build"
+          PREFIX="$BUILD/prefix"
+          NOTICES="$REPO/.build/ffmpeg-notices"
+          mkdir -p "$BUILD" "$PREFIX" "$NOTICES" "$REPO/app/tools"
+
+          tar -xzf "$SRC/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz" -C "$BUILD"
+          cd "$BUILD/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee"
+          ./configure \
+            --prefix="$PREFIX" \
+            --enable-static \
+            --disable-shared \
+            --disable-cli \
+            --disable-opencl \
+            --disable-avs \
+            --disable-ffms \
+            --disable-gpac \
+            --disable-lavf \
+            --disable-lsmash \
+            --disable-swscale \
+            --enable-strip
+          make -j"$(nproc)"
+          make install
+          cp COPYING "$NOTICES/x264-COPYING.txt"
+
+          tar -xJf "$SRC/ffmpeg-9.0.3.tar.xz" -C "$BUILD"
+          cd "$BUILD/ffmpeg-9.0.3"
+          PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig" ./configure \
+            --prefix="$PREFIX" \
+            --arch=x86_64 \
+            --target-os=mingw32 \
+            --enable-gpl \
+            --enable-version3 \
+            --enable-static \
+            --disable-shared \
+            --disable-debug \
+            --disable-doc \
+            --disable-ffplay \
+            --disable-ffprobe \
+            --disable-autodetect \
+            --disable-network \
+            --enable-libx264 \
+            --pkg-config-flags="--static" \
+            --extra-cflags="-I$PREFIX/include" \
+            --extra-ldflags="-L$PREFIX/lib -static"
+          make -j"$(nproc)"
+          make install
+          cp COPYING.GPLv3 "$NOTICES/FFmpeg-COPYING.GPLv3.txt"
+          cp "$PREFIX/bin/ffmpeg.exe" "$REPO/app/tools/ffmpeg.exe"
+
+          echo "=== Linked DLLs ==="
+          objdump -p "$REPO/app/tools/ffmpeg.exe" | grep "DLL Name:"
+          if objdump -p "$REPO/app/tools/ffmpeg.exe" | grep -iE "DLL Name:.*(libgcc|libstdc\+\+|libwinpthread|libx264)"; then
+            echo "ERROR: Unexpected MinGW/codec DLL dependency in ffmpeg.exe"
+            exit 1
+          fi
+
+          "$REPO/app/tools/ffmpeg.exe" -version > "$NOTICES/FFmpeg-version.txt"
+          "$REPO/app/tools/ffmpeg.exe" -L > "$NOTICES/FFmpeg-license.txt"
+          cat "$NOTICES/FFmpeg-version.txt"
+          cat "$NOTICES/FFmpeg-license.txt"
+
+          X265_COPY="$(tar -tzf "$SRC/x265-4.2.tar.gz" | grep -E '/COPYING$' | head -n 1)"
+          tar -xzf "$SRC/x265-4.2.tar.gz" -O "$X265_COPY" > "$NOTICES/x265-COPYING.txt"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          architecture: x64
+
+      - name: Check source distribution
+        run: python -X utf8 -B tools/check_release.py
+
+      - name: Check editor and phone JavaScript
+        run: |
+          $scripts = @(Get-ChildItem -LiteralPath app/web -File -Filter '*.js')
+          if (!$scripts.Count) { throw 'Missing editor scripts.' }
+          foreach ($file in $scripts) {
+            node --check $file.FullName
+            if ($LASTEXITCODE) { throw "Invalid JavaScript in $($file.Name)" }
+          }
+
+      - name: Install pinned wheels and check dependencies
+        run: |
+          python -m pip install -r requirements-build.txt
+          if ($LASTEXITCODE) { throw 'Dependency installation failed.' }
+          python -m pip check
+
+      - name: Check resources and self-built FFmpeg
+        run: python -X utf8 -B app/main.py --check
+
+      - name: Run unit tests
+        run: python -X utf8 -B tools/run_tests.py
+
+      - name: Test browser music handoff
+        run: python -X utf8 -B tests/browser-song/test.py
+
+      - name: Build the Windows desktop app
+        run: ./build.ps1
+
+      - name: Verify packaged app (phone transfer + HEIC import + MP4 export)
+        run: |
+          $apps = @(Get-ChildItem -LiteralPath '发布' -File -Filter '*.exe')
+          if ($apps.Count -ne 1) { throw 'Expected exactly one desktop app.' }
+          foreach ($flag in '--check-phone', '--check-export') {
+            $check = Start-Process -FilePath $apps[0].FullName -ArgumentList $flag -WindowStyle Hidden -Wait -PassThru
+            if ($check.ExitCode -ne 0) { throw "$flag failed with exit code $($check.ExitCode)." }
+          }
+
+      - name: Package portable Windows zip, source zip, third-party sources, and checksums
+        run: |
+          python -X utf8 -B tools/package_release.py .build/release .build/third-party-sources .build/ffmpeg-notices
+          Get-ChildItem -LiteralPath .build/release | Select-Object Name, Length
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rixu-film-release
+          path: .build/release/*
+          if-no-files-found: error
+
+      - name: Create draft GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $notes = @"
+          面向普通 Windows 10 / 11 x64 用户的解压即用版本，无需安装 Python 或 FFmpeg。
+
+          ### 下载与使用
+          - **普通用户**：下载 ``rixu-film-$version-windows-x64.zip``，完整解压后双击 ``日序 · Rixu-$version.exe`` 即可运行。
+          - **开发者源码**：``rixu-film-$version-source.zip``
+          - **第三方对应源码**：``rixu-film-$version-third-party-sources.zip``（包含本版自编译最小静态 FFmpeg 9.0.3 / x264 以及 pillow-heif 1.8.0 / libheif 1.23.4 / libde265 1.1.3 / x265 4.2 的完整未修改上游源码与构建脚本）
+          - **校验文件**：``SHA256SUMS.txt``
+
+          ### 本版更新
+          - 修复 Windows 8.3 短路径环境下照片库迁移测试断言，GitHub Actions 全部测试通过。
+          - 使用公开可复现流程从固定上游源码自编译最小静态 FFmpeg（仅含 libx264，GPL-3.0-or-later），并完整托管对应源码包。
+          - 完整保留苹果 HEIC / HEIF 照片导入、手机扫码传图、三套模板及 720p / 1080p 离线 MP4 导出能力。
+          "@
+          $notesFile = '.build/release-notes.md'
+          $notes | Set-Content -LiteralPath $notesFile -Encoding UTF8
+          $files = @(Get-ChildItem -LiteralPath .build/release -File | ForEach-Object { $_.FullName })
+          gh release create $env:GITHUB_REF_NAME @files `
+            --draft `
+            --title "日序 · Rixu v$version ｜ Windows 解压即用版" `
+            --notes-file $notesFile
+          if ($LASTEXITCODE) { throw 'Draft release creation failed.' }

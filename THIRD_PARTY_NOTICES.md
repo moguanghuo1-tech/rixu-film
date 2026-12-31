@@ -33,17 +33,17 @@
 | [Segno](https://pypi.org/project/segno/) | 手机导入二维码。BSD-3-Clause。 |
 | [Microsoft.Web.WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) | Windows 窗口和网页控件。分发 SDK 组件时保留其 `LICENSE.txt` 和 `NOTICE.txt`。WebView2 Runtime 由系统另行提供。 |
 | [PyInstaller](https://pyinstaller.org/en/stable/license.html) | 桌面打包工具。其 GPL 许可附有打包例外，详见随包 `COPYING.txt`。其他构建工具各自的声明由下方脚本收集。 |
-| [pillow-heif](https://github.com/bigcat88/pillow_heif/blob/master/LICENSES_bundled.txt) | 可选 HEIC 支持。源码为 BSD-3-Clause，锁定版本的 Windows wheel 对其二进制包标明 GPLv2。另见该包的 `LICENSES_bundled.txt`。 |
-| [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) 与 [FFmpeg](https://ffmpeg.org/legal.html) | 前者的 Python 包装代码采用 BSD-2-Clause。外部 FFmpeg 程序的许可取决于编译配置。可用 `ffmpeg -version` 和 `ffmpeg -L` 核对实际版本与条款。 |
+| [pillow-heif](https://github.com/bigcat88/pillow_heif/blob/master/LICENSES_bundled.txt) | 可选 HEIC 支持。源码为 BSD-3-Clause；Windows wheel 捆绑 `libheif v1.23.4`（LGPL-3.0-or-later）、`libde265 v1.1.3`（LGPL-3.0-or-later）、`x265 4.2`（上游 `source/x265.h` 与 `COPYING` 授权为 `GPL-2.0-or-later`，兼容 `GPL-3.0-only` 与 LGPLv3）及 MinGW-w64 运行时（GPL-3.0-with-GCC-exception / MIT / BSD）。 |
+| [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) 与 [FFmpeg](https://ffmpeg.org/legal.html) | 前者的 Python 包装代码采用 BSD-2-Clause，仅用于本地开发参考。正式发布版使用公开可复现工作流 [release-windows.yml](.github/workflows/release-windows.yml) 从固定上游源码 `FFmpeg 9.0.3` 与 `x264`（commit `0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee`，`GPL-2.0-or-later`）自编译的最小静态 `ffmpeg.exe`（`--enable-gpl --enable-version3 --enable-static --disable-autodetect --disable-network --enable-libx264`，整体适用 `GPL-3.0-or-later`）。 |
 
 ## 准备发布时
 
-公开源码不附带 FFmpeg 可执行文件或 HEIF 二进制库。制作分发包前，需单独核对各组件许可的兼容性和对应源码提供要求，尤其是上述标明 GPLv2 的 HEIF 组件与启用了 GPL 编解码器的 FFmpeg 构建。未经核对，请将完整构建留作本地使用。
+公开源码仓库不提交 FFmpeg 可执行文件或 HEIF 二进制库。正式 GitHub Release（`v1.2.5` 起）的 Windows 解压即用包内已包含 `第三方声明/` 文件夹、`LICENSE` 与 `THIRD_PARTY_NOTICES.md`，并在同一个 Release 页面提供 `rixu-film-<版本>-third-party-sources.zip`，完整托管 `FFmpeg 9.0.3`、`x264`、`pillow-heif 1.8.0`、`libheif 1.23.4`、`libde265 1.1.3`、`x265 4.2` 的未修改上游对应源码、校验清单一并附带构建脚本，以履行 GPLv3 第 6 条与 LGPLv3 第 4 条义务。
 
 安装构建依赖并运行构建脚本后，在同一 Python 环境中指定一个新的空目录，收集该环境的许可原文、SDK 声明、录音署名和文件索引。
 
 ```powershell
-python tools/collect_notices.py .build/notices
+python tools/collect_notices.py .build/notices --include-heif --ffmpeg-notices .build/ffmpeg-notices
 ```
 
-本地构建若包含 HEIF，运行时加上 `--include-heif`。脚本不收集 FFmpeg 可执行文件的许可证或对应源码。分发时请另外保留本声明、项目 [LICENSE](LICENSE) 和相应的源码及构建说明。
+本地测试或再分发时，请保留本声明、项目 [LICENSE](LICENSE)、对应 `第三方声明/` 以及与所用二进制完全对应的上游源码与构建说明。

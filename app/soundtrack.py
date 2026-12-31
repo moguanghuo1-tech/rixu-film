@@ -194,7 +194,7 @@ class SafeRedirect(request.HTTPRedirectHandler):
 
 def fetch(url, cap):
     db.check(allowed(url),'音乐来源无效')
-    headers = {'User-Agent':'Rixu/1.2.4 (desktop photo video editor)'}
+    headers = {'User-Agent':'Rixu/1.2.5 (desktop photo video editor)'}
     with request.build_opener(SafeRedirect).open(request.Request(url,headers=headers),timeout=15) as res:
         size = res.headers.get('Content-Length')
         db.check(not size or (size.isdigit() and int(size) <= cap), '文件过大，请换一首')

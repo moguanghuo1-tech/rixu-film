@@ -21,7 +21,7 @@
 测试不要依赖个人作品、外站实时响应或真实下载文件夹。浏览器接收测试使用临时目录和 NTFS 文件流。若修改桌面功能，请构建默认完整版并依次运行以下检查。
 
 ```powershell
-$exe = (Resolve-Path -LiteralPath '发布\日序 · Rixu-1.2.4.exe').Path
+$exe = (Resolve-Path -LiteralPath '发布\日序 · Rixu-1.2.5.exe').Path
 foreach ($test in '--smoke','--check-phone','--check-export') {
     $p = Start-Process -FilePath $exe -ArgumentList $test -WindowStyle Hidden -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "$test failed ($($p.ExitCode))" }

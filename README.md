@@ -2,7 +2,7 @@
 
 把一组照片做成一部有节奏的横屏短片。选好照片，试试三种版式，再决定哪里停久一点、写哪句话、要不要音乐。
 
-**Windows 10 / 11 x64** · **1.2.4** · [使用说明](使用说明.md) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+**Windows 10 / 11 x64** · **1.2.5** · [使用说明](使用说明.md) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
 ![日序编辑器中的示例作品《八月的海》，左边是封面预览，右边是影片设置，下方是可以拖动的分镜](docs/images/editor.jpg)
 
@@ -21,7 +21,15 @@
 
 ## 在 Windows 上运行
 
-本次提供源码。构建桌面版需要 **64 位标准 CPython 3.14、PowerShell 7、.NET Framework 4.8、Edge WebView2 运行时和 Windows 中文字体**。首次构建需联网下载锁定的 Python 包和 WebView2 SDK。请先解压源码，在项目根目录用 PowerShell 7 执行以下命令。
+### 普通用户直接下载使用
+
+前往 [Releases 最新版本](https://github.com/moguanghuo1-tech/rixu-film/releases/latest)，下载 **`rixu-film-1.2.5-windows-x64.zip`**，完整解压后双击 **`日序 · Rixu-1.2.5.exe`** 即可使用。无需安装 Python、FFmpeg 或其他开发环境，支持苹果 HEIC / HEIF 照片导入和 720p / 1080p 离线 MP4 导出。
+
+> 系统要求：64 位 Windows 10 / 11（需已安装 Microsoft Edge WebView2 运行时、.NET Framework 4.8 和中文字体）。同页还附带对应第三方开源组件源码包 `rixu-film-1.2.5-third-party-sources.zip` 与 `SHA256SUMS.txt` 校验文件。
+
+### 从源码自行构建
+
+构建桌面版需要 **64 位标准 CPython 3.14、PowerShell 7、.NET Framework 4.8、Edge WebView2 运行时和 Windows 中文字体**。首次构建需联网下载锁定的 Python 包和 WebView2 SDK。请先解压源码，在项目根目录用 PowerShell 7 执行以下命令。
 
 ```powershell
 python -m venv .venv
@@ -29,7 +37,7 @@ python -m venv .venv
 .\build.ps1 -Python .\.venv\Scripts\python.exe
 ```
 
-成功后双击 **`发布\日序 · Rixu-1.2.4.exe`**。完整构建已包含 Python 和视频编码器。可在本地编辑和导出，在线曲目和外部网站需要联网。构建产物仅供本地使用，分发前请阅读[第三方声明](THIRD_PARTY_NOTICES.md)。
+成功后双击 **`发布\日序 · Rixu-1.2.5.exe`**。完整构建已包含 Python 和视频编码器。可在本地编辑和导出，在线曲目和外部网站需要联网。自行构建与再分发前请阅读[第三方声明](THIRD_PARTY_NOTICES.md)。
 
 开发时可运行 `.\.venv\Scripts\python.exe -X utf8 -B app/main.py`，在浏览器预览编辑器。浏览器模式没有桌面选歌桥接，测试下歌宝接收和直链请运行桌面版。
 

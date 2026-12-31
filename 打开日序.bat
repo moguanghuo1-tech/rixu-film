@@ -3,8 +3,8 @@ setlocal
 chcp 65001 >nul
 title 日序 · Rixu
 pushd "%~dp0"
-if not exist "发布\日序 · Rixu-1.2.4.exe" goto development
-start "" "发布\日序 · Rixu-1.2.4.exe" %*
+if not exist "发布\日序 · Rixu-1.2.5.exe" goto development
+start "" "发布\日序 · Rixu-1.2.5.exe" %*
 popd
 endlocal
 exit /b 0
